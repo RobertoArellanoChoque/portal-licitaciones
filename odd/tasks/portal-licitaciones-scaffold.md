@@ -66,3 +66,15 @@ Estado: en curso. Cuenta Render: robertoarellanoch@gmail.com / Roberto's workspa
 - **L12**: El push salio con "git -c credential.helper= -c credential.helper='!gh auth git-credential' push",
   que usa el helper de gh solo en ese comando y no toca la config global de git (el osxkeychain seguia
   resolviendo a agedrex). main quedo publicado con los 4 commits.
+- **L13**: La GitHub App de Render tambien dejaba su boton "Authorize" disabled bajo automatizacion.
+  El usuario autorizo a mano y conecto la app solo al repo portal-licitaciones.
+- **L14**: Blueprint creado en Render: exs-dc501tmc6qcc73f77ecg, sync exe-dc502alg1s2s7382pkk0 sobre el
+  commit 0c6c4d2, branch main, path render.yaml, con las 3 acciones esperadas.
+- **L15**: portal-db creada: dpg-dc502gsipgvc73edolc0-a, Postgres 18, plan free, region oregon,
+  databaseName portal_7iwl, user portal. **expiresAt 2026-12-27T22:16:36Z**: esa es la fecha real en que
+  la base se borra si no se migra o se pasa a plan pago.
+- **L16**: Pendiente de seguridad: Render creo la base con ipAllowList 0.0.0.0/0 ("everywhere"), o sea
+  accesible desde cualquier IP. Hay que restringirlo antes de cargar datos reales.
+- **L17**: Pendiente de configuracion: FRONTEND_ORIGIN del servicio back quedo vacio a proposito porque la
+  URL publica de front no se conoce hasta que Render la asigna. Mientras este vacio, el codigo de back cae
+  al fallback '*' y acepta CORS de cualquier origen. Hay que completarlo con la URL real de front.

@@ -67,6 +67,12 @@ services:
         fromDatabase:
           name: portal-db
           property: connectionString
-      # Origen permitido por CORS. Se completa en el dashboard con la URL publica de front.
+      # Host publico de front, resuelto por Render: el back arma el origen CORS con el.
+      - key: FRONT_HOST
+        fromService:
+          type: web
+          name: front
+          property: host
+      # Override manual para un dominio propio. Vacio mientras no haga falta.
       - key: FRONTEND_ORIGIN
         sync: false

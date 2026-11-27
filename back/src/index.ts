@@ -6,16 +6,19 @@ import { logger } from 'hono/logger'
 const app = new Hono()
 
 app.use('*', logger())
-app.use(
-  '/api/*',
-  cors({
-    // Set FRONTEND_ORIGIN in Render to the front service URL.
-    origin: process.env.FRONTEND_ORIGIN ?? '*',
-  }),
-)
+// Render fills FRONT_HOST from the front service through the blueprint, so CORS
+// narrows to that origin without hardcoding a generated URL. FRONTEND_ORIGIN
+// overrides it (custom domain, local development).
+const allowedOrigin =
+  process.env.FRONTEND_ORIGIN ??
+  (process.env.FRONT_HOST ? `https://${process.env.FRONT_HOST}` : '*')
+
+app.use('/api/*', cors({ origin: allowedOrigin }))
 
 // Render pings this path to decide whether the instance is live.
-app.get('/health', (c) => c.json({ status: 'ok', uptime: process.uptime() }))
+app.get('/health', (c) =>
+  c.json({ status: 'ok', uptime: process.uptime(), allowedOrigin }),
+)
 
 app.get('/api/tenders', (c) =>
   c.json({
