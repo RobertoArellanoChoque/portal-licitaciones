@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as LicitacionesRouteImport } from './routes/licitaciones'
 import { Route as DemoDrizzleRouteImport } from './routes/demo/drizzle'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
+import { Route as LicitacionesIndexRouteImport } from './routes/licitaciones/index'
+import { Route as LicitacionesCuceRouteImport } from './routes/licitaciones/$cuce'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LicitacionesRoute = LicitacionesRouteImport.update({
+  id: '/licitaciones',
+  path: '/licitaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoDrizzleRoute = DemoDrizzleRouteImport.update({
@@ -34,37 +42,77 @@ const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
   path: '/demo/tanstack-query',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LicitacionesIndexRoute = LicitacionesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LicitacionesRoute,
+} as any)
+const LicitacionesCuceRoute = LicitacionesCuceRouteImport.update({
+  id: '/$cuce',
+  path: '/$cuce',
+  getParentRoute: () => LicitacionesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/licitaciones': typeof LicitacionesRouteWithChildren
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/licitaciones/$cuce': typeof LicitacionesCuceRoute
+  '/licitaciones/': typeof LicitacionesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/licitaciones/$cuce': typeof LicitacionesCuceRoute
+  '/licitaciones': typeof LicitacionesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/licitaciones': typeof LicitacionesRouteWithChildren
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/licitaciones/$cuce': typeof LicitacionesCuceRoute
+  '/licitaciones/': typeof LicitacionesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/demo/drizzle' | '/demo/tanstack-query'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/licitaciones'
+    | '/demo/drizzle'
+    | '/demo/tanstack-query'
+    | '/licitaciones/$cuce'
+    | '/licitaciones/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/demo/drizzle' | '/demo/tanstack-query'
-  id: '__root__' | '/' | '/about' | '/demo/drizzle' | '/demo/tanstack-query'
+  to:
+    | '/'
+    | '/about'
+    | '/demo/drizzle'
+    | '/demo/tanstack-query'
+    | '/licitaciones/$cuce'
+    | '/licitaciones'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/licitaciones'
+    | '/demo/drizzle'
+    | '/demo/tanstack-query'
+    | '/licitaciones/$cuce'
+    | '/licitaciones/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  LicitacionesRoute: typeof LicitacionesRouteWithChildren
   DemoDrizzleRoute: typeof DemoDrizzleRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
 }
@@ -85,6 +133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/licitaciones': {
+      id: '/licitaciones'
+      path: '/licitaciones'
+      fullPath: '/licitaciones'
+      preLoaderRoute: typeof LicitacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo/drizzle': {
       id: '/demo/drizzle'
       path: '/demo/drizzle'
@@ -99,12 +154,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoTanstackQueryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/licitaciones/': {
+      id: '/licitaciones/'
+      path: '/'
+      fullPath: '/licitaciones/'
+      preLoaderRoute: typeof LicitacionesIndexRouteImport
+      parentRoute: typeof LicitacionesRoute
+    }
+    '/licitaciones/$cuce': {
+      id: '/licitaciones/$cuce'
+      path: '/$cuce'
+      fullPath: '/licitaciones/$cuce'
+      preLoaderRoute: typeof LicitacionesCuceRouteImport
+      parentRoute: typeof LicitacionesRoute
+    }
   }
 }
+
+interface LicitacionesRouteChildren {
+  LicitacionesCuceRoute: typeof LicitacionesCuceRoute
+  LicitacionesIndexRoute: typeof LicitacionesIndexRoute
+}
+
+const LicitacionesRouteChildren: LicitacionesRouteChildren = {
+  LicitacionesCuceRoute: LicitacionesCuceRoute,
+  LicitacionesIndexRoute: LicitacionesIndexRoute,
+}
+
+const LicitacionesRouteWithChildren = LicitacionesRoute._addFileChildren(
+  LicitacionesRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  LicitacionesRoute: LicitacionesRouteWithChildren,
   DemoDrizzleRoute: DemoDrizzleRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
 }
