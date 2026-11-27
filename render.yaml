@@ -1,0 +1,72 @@
+# Blueprint del portal de licitaciones.
+# Render lee este archivo desde la raiz del repositorio: New > Blueprint en el dashboard.
+# Los secretos no van aca, se cargan en el dashboard de Render.
+
+databases:
+  - name: portal-db
+    databaseName: portal
+    user: portal
+    plan: free
+    region: oregon
+
+services:
+  # TanStack Start servido por Nitro como web service de Node.
+  - type: web
+    name: front
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: front
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    autoDeploy: true
+    # Relativo a la raiz del repo, no a rootDir: un push que solo toca back/ no redespliega front.
+    buildFilter:
+      paths:
+        - front/**
+      ignoredPaths:
+        - front/README.md
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Preset y host que pide el adaptador de Render de TanStack Start.
+      # Render inyecta PORT en tiempo de ejecucion y Nitro lo lee.
+      - key: NITRO_PRESET
+        value: render-com
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portal-db
+          property: connectionString
+      - key: BACK_HOST
+        fromService:
+          type: web
+          name: back
+          property: host
+
+  # API Hono para consumidores externos a la app de TanStack Start.
+  - type: web
+    name: back
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: back
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - back/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portal-db
+          property: connectionString
+      # Origen permitido por CORS. Se completa en el dashboard con la URL publica de front.
+      - key: FRONTEND_ORIGIN
+        sync: false
