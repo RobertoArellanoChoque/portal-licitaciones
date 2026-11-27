@@ -4,14 +4,10 @@ import { eq } from 'drizzle-orm'
 
 import { db } from '#/db/index'
 import { licitaciones } from '#/db/schema'
-import { estadoDePlazo } from '#/domain/plazos'
-import type { EstadoPlazo, ResultadoPlazo } from '#/domain/plazos'
-import {
-  calcularPorcentajeDeMonto,
-  formatearBs,
-  formatearDiaCalendario,
-  formatearEnBolivia,
-} from '#/lib/fecha'
+import { formatearDiaCalendario, formatearEnBolivia } from '#/lib/fecha'
+import { ETIQUETA_ESTADO } from '#/lib/etiquetas'
+import { calcularPorcentajeDeMonto, formatearBs } from '#/lib/moneda'
+import { InsigniaUrgencia, resolverPlazo } from '#/lib/plazo-ui'
 
 // Runs on the server only. Returns the tender with its entity and every plazo
 // ordered by `orden`, plus the server's "now" so SSR and hydration agree.
@@ -40,15 +36,6 @@ export const Route = createFileRoute('/licitaciones/$cuce')({
 
 // ---- Spanish labels for stored enum values --------------------------------
 
-const ETIQUETA_ESTADO: Record<string, string> = {
-  borrador: 'Borrador',
-  vigente: 'Vigente',
-  en_evaluacion: 'En evaluación',
-  adjudicada: 'Adjudicada',
-  desierta: 'Desierta',
-  anulada: 'Anulada',
-  contratada: 'Contratada',
-}
 
 const ETIQUETA_MODALIDAD: Record<string, string> = {
   licitacion_publica: 'Licitación pública',
@@ -90,77 +77,6 @@ const ETIQUETA_CANAL_PLAZO: Record<string, string> = {
   electronico: 'Electrónico',
   correo: 'Correo',
   no_aplica: 'No aplica',
-}
-
-const ETIQUETA_ESTADO_PLAZO_CERRADO: Record<string, string> = {
-  cumplido: 'Cumplido',
-  omitido: 'Omitido',
-  vencido: 'Vencido',
-  no_aplica: 'No aplica',
-}
-
-// ---- Urgency ---------------------------------------------------------------
-
-/**
- * Urgency of a plazo, from the domain. A day-only plazo has no real time: once
- * its placeholder instant passed on the same Bolivian day it is still "hoy".
- */
-function resolverPlazo(
-  plazo: { fechaHora: Date; tieneHoraDefinida: boolean; estado: EstadoPlazo },
-  ahora: Date,
-): ResultadoPlazo {
-  const r = estadoDePlazo({ fechaHora: plazo.fechaHora, ahora, estado: plazo.estado })
-  if (
-    !plazo.tieneHoraDefinida &&
-    r.tipo === 'abierto' &&
-    r.urgencia === 'vencido' &&
-    r.diasRestantes === 0
-  ) {
-    return { tipo: 'abierto', urgencia: 'hoy', diasRestantes: 0 }
-  }
-  return r
-}
-
-const ESTILO_URGENCIA: Record<string, string> = {
-  vencido: 'border-red-500/50 bg-red-500/15 text-red-800 dark:text-red-300',
-  hoy: 'border-red-500/60 bg-red-500/20 text-red-800 dark:text-red-300',
-  critico: 'border-orange-500/50 bg-orange-500/15 text-orange-800 dark:text-orange-300',
-  proximo: 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300',
-  holgado: 'border-emerald-600/40 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300',
-}
-
-const ESTILO_CERRADO =
-  'border-[var(--line)] bg-[var(--chip-bg)] text-[var(--sea-ink-soft)]'
-
-function textoUrgencia(r: ResultadoPlazo & { tipo: 'abierto' }): string {
-  const dias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-  switch (r.urgencia) {
-    case 'vencido':
-      return 'Vencido'
-    case 'hoy':
-      return r.horasRestantes !== undefined ? `Hoy · faltan ${r.horasRestantes} h` : 'Hoy'
-    case 'critico':
-      return `Crítico · faltan ${dias(r.diasRestantes)}`
-    case 'proximo':
-      return `Próximo · faltan ${dias(r.diasRestantes)}`
-    case 'holgado':
-      return `Con holgura · faltan ${dias(r.diasRestantes)}`
-  }
-}
-
-function InsigniaUrgencia({ resultado }: { resultado: ResultadoPlazo }) {
-  const abierto = resultado.tipo === 'abierto'
-  return (
-    <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold ${
-        abierto ? ESTILO_URGENCIA[resultado.urgencia] : ESTILO_CERRADO
-      }`}
-    >
-      {abierto
-        ? textoUrgencia(resultado)
-        : (ETIQUETA_ESTADO_PLAZO_CERRADO[resultado.estado] ?? resultado.estado)}
-    </span>
-  )
 }
 
 // ---- Small helpers ---------------------------------------------------------

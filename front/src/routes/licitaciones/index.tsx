@@ -4,9 +4,10 @@ import { and, asc, count, eq, gte } from 'drizzle-orm'
 
 import { db } from '#/db/index'
 import { entidades, licitaciones, plazos } from '#/db/schema'
-import { estadoDePlazo } from '#/domain/plazos'
-import type { ResultadoPlazo } from '#/domain/plazos'
-import { formatearBs, formatearEnBolivia } from '#/lib/fecha'
+import { formatearEnBolivia } from '#/lib/fecha'
+import { ETIQUETA_ESTADO } from '#/lib/etiquetas'
+import { formatearBs } from '#/lib/moneda'
+import { InsigniaUrgencia, resolverPlazo } from '#/lib/plazo-ui'
 
 // Runs on the server only. Returns the tenders with their entity, the number of
 // plazos still pendiente and the next upcoming plazo of each one.
@@ -57,70 +58,6 @@ export const Route = createFileRoute('/licitaciones/')({
   loader: async () => await getLicitaciones(),
 })
 
-const ETIQUETA_ESTADO: Record<string, string> = {
-  borrador: 'Borrador',
-  vigente: 'Vigente',
-  en_evaluacion: 'En evaluación',
-  adjudicada: 'Adjudicada',
-  desierta: 'Desierta',
-  anulada: 'Anulada',
-  contratada: 'Contratada',
-}
-
-/**
- * Urgency of a plazo. A day-only plazo has no real time: once its placeholder
- * instant passed on the same Bolivian day it is still "hoy", not "vencido".
- */
-function resolverPlazo(
-  plazo: { fechaHora: Date; tieneHoraDefinida: boolean; estado: 'pendiente' },
-  ahora: Date,
-): ResultadoPlazo {
-  const r = estadoDePlazo({ fechaHora: plazo.fechaHora, ahora, estado: plazo.estado })
-  if (
-    !plazo.tieneHoraDefinida &&
-    r.tipo === 'abierto' &&
-    r.urgencia === 'vencido' &&
-    r.diasRestantes === 0
-  ) {
-    return { tipo: 'abierto', urgencia: 'hoy', diasRestantes: 0 }
-  }
-  return r
-}
-
-const ESTILO_URGENCIA: Record<string, string> = {
-  vencido: 'border-red-500/50 bg-red-500/15 text-red-800 dark:text-red-300',
-  hoy: 'border-red-500/60 bg-red-500/20 text-red-800 dark:text-red-300',
-  critico: 'border-orange-500/50 bg-orange-500/15 text-orange-800 dark:text-orange-300',
-  proximo: 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300',
-  holgado: 'border-emerald-600/40 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300',
-}
-
-function textoUrgencia(r: ResultadoPlazo & { tipo: 'abierto' }): string {
-  const dias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-  switch (r.urgencia) {
-    case 'vencido':
-      return 'Vencido'
-    case 'hoy':
-      return r.horasRestantes !== undefined ? `Hoy · faltan ${r.horasRestantes} h` : 'Hoy'
-    case 'critico':
-      return `Crítico · faltan ${dias(r.diasRestantes)}`
-    case 'proximo':
-      return `Próximo · faltan ${dias(r.diasRestantes)}`
-    case 'holgado':
-      return `Con holgura · faltan ${dias(r.diasRestantes)}`
-  }
-}
-
-function InsigniaUrgencia({ resultado }: { resultado: ResultadoPlazo }) {
-  if (resultado.tipo === 'cerrado') return null
-  return (
-    <span
-      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold ${ESTILO_URGENCIA[resultado.urgencia]}`}
-    >
-      {textoUrgencia(resultado)}
-    </span>
-  )
-}
 
 function ListadoLicitaciones() {
   const { ahora, filas, pendientes } = Route.useLoaderData()
