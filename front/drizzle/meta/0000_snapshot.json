@@ -1,0 +1,2693 @@
+{
+  "id": "64d7ad18-91e7-4d4c-bdf1-a218537ff6b0",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.todos": {
+      "name": "todos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.documentos": {
+      "name": "documentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_documento",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre_archivo": {
+          "name": "nombre_archivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre_original": {
+          "name": "nombre_original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ruta_relativa": {
+          "name": "ruta_relativa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ruta_extracto_texto": {
+          "name": "ruta_extracto_texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tamano_bytes": {
+          "name": "tamano_bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_documento": {
+          "name": "fecha_documento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "es_fuente_de_verdad": {
+          "name": "es_fuente_de_verdad",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "documentos_licitacion_idx": {
+          "name": "documentos_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "documentos_licitacion_id_licitaciones_id_fk": {
+          "name": "documentos_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "documentos",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.entidades": {
+      "name": "entidades",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nivel": {
+          "name": "nivel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "departamento": {
+          "name": "departamento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "entidades_codigo_unique": {
+          "name": "entidades_codigo_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "codigo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.licitaciones": {
+      "name": "licitaciones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "cuce": {
+          "name": "cuce",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "convocatoria": {
+          "name": "convocatoria",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objeto": {
+          "name": "objeto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entidad_id": {
+          "name": "entidad_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_contratacion": {
+          "name": "tipo_contratacion",
+          "type": "tipo_contratacion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modalidad": {
+          "name": "modalidad",
+          "type": "modalidad_contratacion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alcance": {
+          "name": "alcance",
+          "type": "alcance_convocatoria",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metodo_seleccion": {
+          "name": "metodo_seleccion",
+          "type": "metodo_seleccion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "forma_adjudicacion": {
+          "name": "forma_adjudicacion",
+          "type": "forma_adjudicacion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_licitacion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'borrador'"
+        },
+        "precio_referencial": {
+          "name": "precio_referencial",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "moneda": {
+          "name": "moneda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'BOB'"
+        },
+        "tipo_cambio": {
+          "name": "tipo_cambio",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_publicacion": {
+          "name": "fecha_publicacion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_pac": {
+          "name": "codigo_pac",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_unspsc": {
+          "name": "codigo_unspsc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "canal_presentacion": {
+          "name": "canal_presentacion",
+          "type": "canal_presentacion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tiene_subasta_electronica": {
+          "name": "tiene_subasta_electronica",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "umbral_garantia_adicional_pct": {
+          "name": "umbral_garantia_adicional_pct",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plazo_ejecucion_dias": {
+          "name": "plazo_ejecucion_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "validez_propuesta_dias": {
+          "name": "validez_propuesta_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "puntaje_tecnico_minimo": {
+          "name": "puntaje_tecnico_minimo",
+          "type": "numeric(7, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "licitaciones_entidad_idx": {
+          "name": "licitaciones_entidad_idx",
+          "columns": [
+            {
+              "expression": "entidad_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "licitaciones_entidad_id_entidades_id_fk": {
+          "name": "licitaciones_entidad_id_entidades_id_fk",
+          "tableFrom": "licitaciones",
+          "tableTo": "entidades",
+          "columnsFrom": [
+            "entidad_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "licitaciones_cuce_unique": {
+          "name": "licitaciones_cuce_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "cuce"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.composicion_precios": {
+      "name": "composicion_precios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concepto": {
+          "name": "concepto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "porcentaje": {
+          "name": "porcentaje",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_calculo": {
+          "name": "base_calculo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "composicion_precios_licitacion_id_licitaciones_id_fk": {
+          "name": "composicion_precios_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "composicion_precios",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "composicion_precios_licitacion_codigo_uq": {
+          "name": "composicion_precios_licitacion_codigo_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "codigo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.equipo_requerido": {
+      "name": "equipo_requerido",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unidad": {
+          "name": "unidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capacidad": {
+          "name": "capacidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "permanencia": {
+          "name": "permanencia",
+          "type": "permanencia_equipo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "equipo_requerido_licitacion_idx": {
+          "name": "equipo_requerido_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "equipo_requerido_licitacion_id_licitaciones_id_fk": {
+          "name": "equipo_requerido_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "equipo_requerido",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.items_obra": {
+      "name": "items_obra",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo_canonico": {
+          "name": "codigo_canonico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unidad": {
+          "name": "unidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "precio_unitario": {
+          "name": "precio_unitario",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parcial": {
+          "name": "parcial",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "items_obra_licitacion_idx": {
+          "name": "items_obra_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "items_obra_licitacion_id_licitaciones_id_fk": {
+          "name": "items_obra_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "items_obra",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "items_obra_licitacion_codigo_uq": {
+          "name": "items_obra_licitacion_codigo_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "codigo_canonico"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.items_obra_referencias": {
+      "name": "items_obra_referencias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "item_obra_id": {
+          "name": "item_obra_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "documento_id": {
+          "name": "documento_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numeracion_en_fuente": {
+          "name": "numeracion_en_fuente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ubicacion_en_fuente": {
+          "name": "ubicacion_en_fuente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion_en_fuente": {
+          "name": "descripcion_en_fuente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "items_obra_ref_documento_idx": {
+          "name": "items_obra_ref_documento_idx",
+          "columns": [
+            {
+              "expression": "documento_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "items_obra_referencias_item_obra_id_items_obra_id_fk": {
+          "name": "items_obra_referencias_item_obra_id_items_obra_id_fk",
+          "tableFrom": "items_obra_referencias",
+          "tableTo": "items_obra",
+          "columnsFrom": [
+            "item_obra_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "items_obra_referencias_documento_id_documentos_id_fk": {
+          "name": "items_obra_referencias_documento_id_documentos_id_fk",
+          "tableFrom": "items_obra_referencias",
+          "tableTo": "documentos",
+          "columnsFrom": [
+            "documento_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "items_obra_ref_item_doc_ubic_uq": {
+          "name": "items_obra_ref_item_doc_ubic_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "item_obra_id",
+            "documento_id",
+            "ubicacion_en_fuente"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.personal_requerido": {
+      "name": "personal_requerido",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cargo": {
+          "name": "cargo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formacion": {
+          "name": "formacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "es_clave": {
+          "name": "es_clave",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "exclusivo_del_proyecto": {
+          "name": "exclusivo_del_proyecto",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "puntua_en_evaluacion": {
+          "name": "puntua_en_evaluacion",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "personal_requerido_licitacion_idx": {
+          "name": "personal_requerido_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "personal_requerido_licitacion_id_licitaciones_id_fk": {
+          "name": "personal_requerido_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "personal_requerido",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.criterios_puntaje": {
+      "name": "criterios_puntaje",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formulario_codigo": {
+          "name": "formulario_codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "puntaje_maximo": {
+          "name": "puntaje_maximo",
+          "type": "numeric(7, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "puntaje_objetivo": {
+          "name": "puntaje_objetivo",
+          "type": "numeric(7, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "puntaje_autoevaluado": {
+          "name": "puntaje_autoevaluado",
+          "type": "numeric(7, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "criterios_puntaje_licitacion_id_licitaciones_id_fk": {
+          "name": "criterios_puntaje_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "criterios_puntaje",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "criterios_puntaje_licitacion_form_num_uq": {
+          "name": "criterios_puntaje_licitacion_form_num_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "formulario_codigo",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.criterios_rangos": {
+      "name": "criterios_rangos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "criterio_id": {
+          "name": "criterio_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "multiplo_precio_referencial_desde": {
+          "name": "multiplo_precio_referencial_desde",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "multiplo_precio_referencial_hasta": {
+          "name": "multiplo_precio_referencial_hasta",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monto_equivalente": {
+          "name": "monto_equivalente",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "puntaje": {
+          "name": "puntaje",
+          "type": "numeric(7, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "criterios_rangos_criterio_idx": {
+          "name": "criterios_rangos_criterio_idx",
+          "columns": [
+            {
+              "expression": "criterio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "criterios_rangos_criterio_id_criterios_puntaje_id_fk": {
+          "name": "criterios_rangos_criterio_id_criterios_puntaje_id_fk",
+          "tableFrom": "criterios_rangos",
+          "tableTo": "criterios_puntaje",
+          "columnsFrom": [
+            "criterio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.errores_no_subsanables": {
+      "name": "errores_no_subsanables",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tolerancia_tipo": {
+          "name": "tolerancia_tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tolerancia_valor": {
+          "name": "tolerancia_valor",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tolerancia_unidad": {
+          "name": "tolerancia_unidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "errores_no_subsanables_licitacion_id_licitaciones_id_fk": {
+          "name": "errores_no_subsanables_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "errores_no_subsanables",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "errores_no_subsanables_licitacion_numero_uq": {
+          "name": "errores_no_subsanables_licitacion_numero_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.formularios": {
+      "name": "formularios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "categoria_formulario",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "es_obligatorio": {
+          "name": "es_obligatorio",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "ausencia_es_no_subsanable": {
+          "name": "ausencia_es_no_subsanable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_formulario",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pendiente'"
+        },
+        "responsable": {
+          "name": "responsable",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "formularios_licitacion_id_licitaciones_id_fk": {
+          "name": "formularios_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "formularios",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "formularios_licitacion_codigo_uq": {
+          "name": "formularios_licitacion_codigo_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "codigo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.garantias": {
+      "name": "garantias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_garantia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_calculo": {
+          "name": "base_calculo",
+          "type": "base_calculo_garantia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "porcentaje": {
+          "name": "porcentaje",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vigencia_dias": {
+          "name": "vigencia_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tolerancia_monto_pct": {
+          "name": "tolerancia_monto_pct",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tolerancia_plazo_dias": {
+          "name": "tolerancia_plazo_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_garantia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pendiente'"
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "garantias_licitacion_idx": {
+          "name": "garantias_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "garantias_licitacion_id_licitaciones_id_fk": {
+          "name": "garantias_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "garantias",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.plazos": {
+      "name": "plazos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_plazo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_hora": {
+          "name": "fecha_hora",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tiene_hora_definida": {
+          "name": "tiene_hora_definida",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "lugar": {
+          "name": "lugar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "canal": {
+          "name": "canal",
+          "type": "canal_plazo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'no_aplica'"
+        },
+        "reunion_id": {
+          "name": "reunion_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reunion_codigo": {
+          "name": "reunion_codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "es_obligatorio": {
+          "name": "es_obligatorio",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "descalifica_si_se_omite": {
+          "name": "descalifica_si_se_omite",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "consecuencia_omision": {
+          "name": "consecuencia_omision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_plazo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pendiente'"
+        },
+        "notas": {
+          "name": "notas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "plazos_licitacion_fecha_idx": {
+          "name": "plazos_licitacion_fecha_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "fecha_hora",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "plazos_licitacion_id_licitaciones_id_fk": {
+          "name": "plazos_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "plazos",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.consultas": {
+      "name": "consultas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_consulta",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'borrador'"
+        },
+        "fecha_limite": {
+          "name": "fecha_limite",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_envio": {
+          "name": "fecha_envio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "respuesta": {
+          "name": "respuesta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_respuesta": {
+          "name": "fecha_respuesta",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "documento_respuesta_id": {
+          "name": "documento_respuesta_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "consultas_licitacion_id_licitaciones_id_fk": {
+          "name": "consultas_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "consultas",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "consultas_documento_respuesta_id_documentos_id_fk": {
+          "name": "consultas_documento_respuesta_id_documentos_id_fk",
+          "tableFrom": "consultas",
+          "tableTo": "documentos",
+          "columnsFrom": [
+            "documento_respuesta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "consultas_licitacion_numero_uq": {
+          "name": "consultas_licitacion_numero_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.discrepancias": {
+      "name": "discrepancias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "categoria_discrepancia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "severidad": {
+          "name": "severidad",
+          "type": "severidad",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_discrepancia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'detectada'"
+        },
+        "consulta_id": {
+          "name": "consulta_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "discrepancias_licitacion_idx": {
+          "name": "discrepancias_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "discrepancias_licitacion_id_licitaciones_id_fk": {
+          "name": "discrepancias_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "discrepancias",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "discrepancias_consulta_id_consultas_id_fk": {
+          "name": "discrepancias_consulta_id_consultas_id_fk",
+          "tableFrom": "discrepancias",
+          "tableTo": "consultas",
+          "columnsFrom": [
+            "consulta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.riesgos": {
+      "name": "riesgos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "categoria_riesgo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "impacto": {
+          "name": "impacto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mitigacion": {
+          "name": "mitigacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "severidad": {
+          "name": "severidad",
+          "type": "severidad",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "estado_riesgo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'abierto'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "riesgos_licitacion_id_licitaciones_id_fk": {
+          "name": "riesgos_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "riesgos",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "riesgos_licitacion_codigo_uq": {
+          "name": "riesgos_licitacion_codigo_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "codigo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.contratos": {
+      "name": "contratos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto_adjudicado": {
+          "name": "monto_adjudicado",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_suscripcion": {
+          "name": "fecha_suscripcion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_orden_proceder": {
+          "name": "fecha_orden_proceder",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plazo_dias": {
+          "name": "plazo_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anticipo_porcentaje_maximo": {
+          "name": "anticipo_porcentaje_maximo",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anticipo_solicitado_hasta": {
+          "name": "anticipo_solicitado_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "contratos_licitacion_idx": {
+          "name": "contratos_licitacion_idx",
+          "columns": [
+            {
+              "expression": "licitacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "contratos_licitacion_id_licitaciones_id_fk": {
+          "name": "contratos_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "contratos",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hitos_verificables": {
+      "name": "hitos_verificables",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "licitacion_id": {
+          "name": "licitacion_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plazo_dias": {
+          "name": "plazo_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto_declarado": {
+          "name": "monto_declarado",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entregable": {
+          "name": "entregable",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_obra_id": {
+          "name": "item_obra_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "hitos_verificables_contrato_idx": {
+          "name": "hitos_verificables_contrato_idx",
+          "columns": [
+            {
+              "expression": "contrato_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "hitos_verificables_contrato_id_contratos_id_fk": {
+          "name": "hitos_verificables_contrato_id_contratos_id_fk",
+          "tableFrom": "hitos_verificables",
+          "tableTo": "contratos",
+          "columnsFrom": [
+            "contrato_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hitos_verificables_licitacion_id_licitaciones_id_fk": {
+          "name": "hitos_verificables_licitacion_id_licitaciones_id_fk",
+          "tableFrom": "hitos_verificables",
+          "tableTo": "licitaciones",
+          "columnsFrom": [
+            "licitacion_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hitos_verificables_item_obra_id_items_obra_id_fk": {
+          "name": "hitos_verificables_item_obra_id_items_obra_id_fk",
+          "tableFrom": "hitos_verificables",
+          "tableTo": "items_obra",
+          "columnsFrom": [
+            "item_obra_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "hitos_verificables_licitacion_numero_uq": {
+          "name": "hitos_verificables_licitacion_numero_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "licitacion_id",
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.modificaciones": {
+      "name": "modificaciones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instrumento": {
+          "name": "instrumento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limite_porcentaje": {
+          "name": "limite_porcentaje",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_solicitud": {
+          "name": "fecha_solicitud",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_suscripcion": {
+          "name": "fecha_suscripcion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "modificaciones_contrato_idx": {
+          "name": "modificaciones_contrato_idx",
+          "columns": [
+            {
+              "expression": "contrato_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "modificaciones_contrato_id_contratos_id_fk": {
+          "name": "modificaciones_contrato_id_contratos_id_fk",
+          "tableFrom": "modificaciones",
+          "tableTo": "contratos",
+          "columnsFrom": [
+            "contrato_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.multas": {
+      "name": "multas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "causa": {
+          "name": "causa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "porcentaje": {
+          "name": "porcentaje",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tope_acumulado_pct": {
+          "name": "tope_acumulado_pct",
+          "type": "numeric(7, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "multas_contrato_idx": {
+          "name": "multas_contrato_idx",
+          "columns": [
+            {
+              "expression": "contrato_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "multas_contrato_id_contratos_id_fk": {
+          "name": "multas_contrato_id_contratos_id_fk",
+          "tableFrom": "multas",
+          "tableTo": "contratos",
+          "columnsFrom": [
+            "contrato_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.planillas": {
+      "name": "planillas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodo": {
+          "name": "periodo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_remision_fiscal": {
+          "name": "fecha_remision_fiscal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_pago": {
+          "name": "fecha_pago",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "planillas_contrato_idx": {
+          "name": "planillas_contrato_idx",
+          "columns": [
+            {
+              "expression": "contrato_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "planillas_contrato_id_contratos_id_fk": {
+          "name": "planillas_contrato_id_contratos_id_fk",
+          "tableFrom": "planillas",
+          "tableTo": "contratos",
+          "columnsFrom": [
+            "contrato_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.recepciones": {
+      "name": "recepciones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contrato_id": {
+          "name": "contrato_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acta_documento_id": {
+          "name": "acta_documento_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "recepciones_contrato_idx": {
+          "name": "recepciones_contrato_idx",
+          "columns": [
+            {
+              "expression": "contrato_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "recepciones_contrato_id_contratos_id_fk": {
+          "name": "recepciones_contrato_id_contratos_id_fk",
+          "tableFrom": "recepciones",
+          "tableTo": "contratos",
+          "columnsFrom": [
+            "contrato_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "recepciones_acta_documento_id_documentos_id_fk": {
+          "name": "recepciones_acta_documento_id_documentos_id_fk",
+          "tableFrom": "recepciones",
+          "tableTo": "documentos",
+          "columnsFrom": [
+            "acta_documento_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.alcance_convocatoria": {
+      "name": "alcance_convocatoria",
+      "schema": "public",
+      "values": [
+        "nacional",
+        "internacional"
+      ]
+    },
+    "public.base_calculo_garantia": {
+      "name": "base_calculo_garantia",
+      "schema": "public",
+      "values": [
+        "precio_referencial",
+        "monto_contrato",
+        "monto_anticipo",
+        "diferencia_umbral_85",
+        "monto_ejecucion_restante"
+      ]
+    },
+    "public.canal_plazo": {
+      "name": "canal_plazo",
+      "schema": "public",
+      "values": [
+        "presencial",
+        "virtual",
+        "mixto",
+        "electronico",
+        "correo",
+        "no_aplica"
+      ]
+    },
+    "public.canal_presentacion": {
+      "name": "canal_presentacion",
+      "schema": "public",
+      "values": [
+        "electronico_rupe",
+        "fisico",
+        "mixto"
+      ]
+    },
+    "public.categoria_discrepancia": {
+      "name": "categoria_discrepancia",
+      "schema": "public",
+      "values": [
+        "numeracion_items",
+        "monto",
+        "plazo",
+        "puntaje",
+        "alcance",
+        "informacion_faltante"
+      ]
+    },
+    "public.categoria_formulario": {
+      "name": "categoria_formulario",
+      "schema": "public",
+      "values": [
+        "administrativo_legal",
+        "tecnico",
+        "economico"
+      ]
+    },
+    "public.categoria_riesgo": {
+      "name": "categoria_riesgo",
+      "schema": "public",
+      "values": [
+        "tecnico",
+        "administrativo",
+        "financiero",
+        "plazo",
+        "descalificacion"
+      ]
+    },
+    "public.estado_consulta": {
+      "name": "estado_consulta",
+      "schema": "public",
+      "values": [
+        "borrador",
+        "enviada",
+        "respondida",
+        "sin_respuesta",
+        "descartada"
+      ]
+    },
+    "public.estado_discrepancia": {
+      "name": "estado_discrepancia",
+      "schema": "public",
+      "values": [
+        "detectada",
+        "consultada",
+        "resuelta",
+        "asumida"
+      ]
+    },
+    "public.estado_formulario": {
+      "name": "estado_formulario",
+      "schema": "public",
+      "values": [
+        "pendiente",
+        "en_curso",
+        "listo",
+        "verificado",
+        "no_aplica"
+      ]
+    },
+    "public.estado_garantia": {
+      "name": "estado_garantia",
+      "schema": "public",
+      "values": [
+        "no_requerida",
+        "pendiente",
+        "en_tramite",
+        "emitida",
+        "presentada",
+        "devuelta",
+        "ejecutada"
+      ]
+    },
+    "public.estado_licitacion": {
+      "name": "estado_licitacion",
+      "schema": "public",
+      "values": [
+        "borrador",
+        "vigente",
+        "en_evaluacion",
+        "adjudicada",
+        "desierta",
+        "anulada",
+        "contratada"
+      ]
+    },
+    "public.estado_plazo": {
+      "name": "estado_plazo",
+      "schema": "public",
+      "values": [
+        "pendiente",
+        "cumplido",
+        "omitido",
+        "vencido",
+        "no_aplica"
+      ]
+    },
+    "public.estado_riesgo": {
+      "name": "estado_riesgo",
+      "schema": "public",
+      "values": [
+        "abierto",
+        "mitigado",
+        "aceptado",
+        "materializado",
+        "cerrado"
+      ]
+    },
+    "public.forma_adjudicacion": {
+      "name": "forma_adjudicacion",
+      "schema": "public",
+      "values": [
+        "por_el_total",
+        "por_items",
+        "por_lotes",
+        "por_tramos",
+        "por_paquetes"
+      ]
+    },
+    "public.metodo_seleccion": {
+      "name": "metodo_seleccion",
+      "schema": "public",
+      "values": [
+        "calidad_propuesta_tecnica_costo",
+        "calidad",
+        "precio_evaluado_mas_bajo",
+        "presupuesto_fijo"
+      ]
+    },
+    "public.modalidad_contratacion": {
+      "name": "modalidad_contratacion",
+      "schema": "public",
+      "values": [
+        "licitacion_publica",
+        "anpe",
+        "contratacion_menor",
+        "contratacion_directa"
+      ]
+    },
+    "public.permanencia_equipo": {
+      "name": "permanencia_equipo",
+      "schema": "public",
+      "values": [
+        "permanente",
+        "a_requerimiento"
+      ]
+    },
+    "public.severidad": {
+      "name": "severidad",
+      "schema": "public",
+      "values": [
+        "baja",
+        "media",
+        "alta",
+        "critica"
+      ]
+    },
+    "public.tipo_contratacion": {
+      "name": "tipo_contratacion",
+      "schema": "public",
+      "values": [
+        "obras",
+        "bienes",
+        "servicios_generales",
+        "servicios_consultoria"
+      ]
+    },
+    "public.tipo_documento": {
+      "name": "tipo_documento",
+      "schema": "public",
+      "values": [
+        "ficha_sicoes",
+        "dbc",
+        "enmienda_dbc",
+        "convocatoria",
+        "especificacion_tecnica",
+        "analisis_precios_unitarios",
+        "formulario",
+        "plano",
+        "estudio_suelos",
+        "acta",
+        "respuesta_consulta",
+        "otro"
+      ]
+    },
+    "public.tipo_garantia": {
+      "name": "tipo_garantia",
+      "schema": "public",
+      "values": [
+        "seriedad_propuesta",
+        "cumplimiento_contrato",
+        "adicional_cumplimiento",
+        "correcta_inversion_anticipo"
+      ]
+    },
+    "public.tipo_plazo": {
+      "name": "tipo_plazo",
+      "schema": "public",
+      "values": [
+        "publicacion",
+        "inspeccion_previa",
+        "consultas_escritas",
+        "reunion_aclaracion",
+        "aprobacion_dbc",
+        "presentacion_propuestas",
+        "subasta_electronica",
+        "acto_apertura",
+        "adjudicacion",
+        "presentacion_documentos_contrato",
+        "formalizacion_contrato",
+        "entrega_definitiva",
+        "otro"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

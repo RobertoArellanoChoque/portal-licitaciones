@@ -8,6 +8,19 @@ databases:
     user: portal
     plan: free
     region: oregon
+    # Blocks every connection from the public internet. The allowlist governs
+    # external connections only: front and back reach the database through
+    # `property: connectionString`, which the Blueprint spec defines as the URL
+    # over the private network, and same-region services bypass the allowlist.
+    #
+    # This field must stay declared. Omitting it does NOT close the database:
+    # the spec says Render then "retains the current IP ranges for an existing
+    # database", which is how this one stayed open on 0.0.0.0/0 ("everywhere").
+    #
+    # Consequence to remember: psql and drizzle-kit from a laptop no longer
+    # reach this database. Production migrations run inside Render, in the
+    # front service's start command.
+    ipAllowList: [] # Only allow internal connections
 
 services:
   # TanStack Start servido por Nitro como web service de Node.
@@ -18,7 +31,19 @@ services:
     region: oregon
     rootDir: front
     buildCommand: npm install && npm run build
-    startCommand: npm run start
+    # Migrations run here, not in preDeployCommand, because that field is only
+    # available for paid services and this one is on the free plan. Chained with
+    # `&&` on purpose: a failed migration must stop the boot instead of serving
+    # a half-built schema. The migrator is idempotent, so running it on every
+    # boot is safe.
+    # The seed uses --solo-si-falta on purpose. Without that flag it DELETES and
+    # reinserts the tender, so every redeploy would wipe real work: a consulta
+    # the team marked `enviada` would silently revert to `borrador`. With the
+    # flag it is a no-op once the tender exists.
+    # initialDeployHook would be the natural place, but Render only runs it
+    # after a service's FIRST successful deploy and this service has already
+    # deployed, so it would never fire.
+    startCommand: npm run db:migrate:prod && npm run db:seed:si-falta && npm run start
     healthCheckPath: /
     autoDeploy: true
     # Relativo a la raiz del repo, no a rootDir: un push que solo toca back/ no redespliega front.
