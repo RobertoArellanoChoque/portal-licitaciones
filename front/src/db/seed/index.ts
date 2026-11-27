@@ -93,7 +93,36 @@ function resolver(mapa: Map<string, number>, clave: string, contexto: string): n
   return id
 }
 
-export async function sembrarEmpedrado(db: BaseDatos): Promise<ResumenSeed> {
+export interface OpcionesSeed {
+  /**
+   * When true, an existing tender with this CUCE is left untouched and nothing
+   * is written. Required for the production boot path: the default behaviour
+   * DELETES and reinserts, which would wipe real work every deploy -- a
+   * consulta marked `enviada` by the team would silently go back to `borrador`.
+   */
+  soloSiFalta?: boolean
+}
+
+/** Reports that an existing tender was left as it was, writing nothing. */
+export interface SeedOmitido {
+  cuce: string
+  omitido: true
+}
+
+export async function sembrarEmpedrado(
+  db: BaseDatos,
+  opciones: OpcionesSeed = {},
+): Promise<ResumenSeed | SeedOmitido> {
+  if (opciones.soloSiFalta) {
+    const existente = await db
+      .select({ id: schema.licitaciones.id })
+      .from(schema.licitaciones)
+      .where(eq(schema.licitaciones.cuce, licitacion.cuce))
+      .limit(1)
+    if (existente.length > 0) {
+      return { cuce: licitacion.cuce, omitido: true }
+    }
+  }
   return db.transaction(async (tx) => {
     // 0. Clean replace keyed on the CUCE. Children cascade.
     const borradas = await tx
@@ -297,9 +326,16 @@ async function main(): Promise<void> {
   if (!url) {
     throw new Error('DATABASE_URL no está definida')
   }
+  // --solo-si-falta is what the production start command uses, so a redeploy
+  // never overwrites data the team entered.
+  const soloSiFalta = process.argv.includes('--solo-si-falta')
   const pool = new pg.Pool({ connectionString: url })
   try {
-    const resumen = await sembrarEmpedrado(drizzle(pool, { schema }))
+    const resumen = await sembrarEmpedrado(drizzle(pool, { schema }), { soloSiFalta })
+    if ('omitido' in resumen) {
+      console.log(`Licitación ${resumen.cuce} ya está cargada: no se tocó nada.`)
+      return
+    }
     console.log(
       resumen.reemplazo
         ? `Licitación ${resumen.cuce} ya existía: reemplazada.`
