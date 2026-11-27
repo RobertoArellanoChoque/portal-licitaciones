@@ -1,0 +1,16 @@
+node_modules
+dist
+.output
+.nitro
+.vinxi
+.tanstack
+build
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
