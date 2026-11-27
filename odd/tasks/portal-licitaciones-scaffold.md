@@ -28,11 +28,11 @@ Estado: en curso. Cuenta Render: robertoarellanoch@gmail.com / Roberto's workspa
 
 | ID | Specs | Que hace | Ruta | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S3, S1 | Scaffold de front/ con TanStack Start: `--deployment render`, add-ons drizzle (postgresql), tanstack-query, shadcn | front/ | |
-| T2 | S1 | API minima en back/ con Hono sobre Node, health check en /health | back/ | |
-| T3 | S1, S2, S4 | render.yaml en la raiz: web service front, web service back, Postgres portal-db free, con rootDir y buildFilter por carpeta | render.yaml | |
-| T4 | S1 | `render blueprints validate ./render.yaml` en verde | — | |
-| T5 | S2 | Commit inicial y push a main (el repo no tiene ni una ref) | — | |
+| T1 (da20dd1) | S3, S1 | Scaffold de front/ con TanStack Start: `--deployment render`, add-ons drizzle (postgresql), tanstack-query, shadcn | front/ | |
+| T2 (ba9f5cd) | S1 | API minima en back/ con Hono sobre Node, health check en /health | back/ | |
+| T3 (26ef65c) | S1, S2, S4 | render.yaml en la raiz: web service front, web service back, Postgres portal-db free, con rootDir y buildFilter por carpeta | render.yaml | |
+| T4 (hecho) | S1 | `render blueprints validate ./render.yaml` en verde | — | |
+| T5 (hecho) | S2 | Commit inicial y push a main (el repo no tiene ni una ref) | — | |
 | T6 | S1, S2, S5 | Aplicar el Blueprint en el dashboard de Render desde ego-lite y verificar que los dos servicios deployan | — | |
 
 ## Log
@@ -42,3 +42,27 @@ Estado: en curso. Cuenta Render: robertoarellanoch@gmail.com / Roberto's workspa
 - **L3**: La autorizacion del device login NO paso por ego-lite: `render login` abrio tambien el navegador por defecto y el token se autorizo ahi. Avisado al usuario; el token resultante es de la cuenta correcta.
 - **L4**: Advertencia entregada al usuario: TanStack Start ya es full-stack (SSR + server functions), asi que un back/ separado no es necesario para hablar con la DB. Se mantiene front/ + back/ porque S1 lo pide explicitamente; el back/ queda como API para futuros consumidores (app movil, integraciones RUPE/SICOES).
 - **L5**: El repo remoto esta vacio de verdad: `git ls-remote` no devuelve ninguna ref. Por eso hay que pushear antes de poder crear servicios en Render.
+- **L6**: El add-on render de la CLI de TanStack genero front/render.yaml con los env vars oficiales
+  NITRO_PRESET=render-com y HOST=0.0.0.0, build "npm install && npm run build", start "npm run start"
+  (que es "node .output/server/index.mjs"). Ese archivo se elimino y sus valores se movieron al render.yaml
+  de la raiz, para no dejar dos blueprints en conflicto.
+- **L7**: Doc de monorepo de Render verificada: el ejemplo oficial usa rootDir: frontend junto con
+  buildFilter.paths: [frontend/**], o sea los paths del buildFilter son relativos a la raiz del repo
+  aunque el servicio tenga rootDir. El render.yaml quedo asi.
+- **L8**: "render blueprints validate ./render.yaml" devuelve valid: true con 3 acciones (portal-db, back, front).
+- **L9**: El build de back/ fallo primero con TS2591 y TS2584 (process y console no encontrados) porque
+  TypeScript resolvio a 7.0.2 y no tomo @types/node automaticamente. Se arreglo agregando "types": ["node"]
+  al tsconfig. Ahora el build sale con exit 0. El primer job habia dado exit 0 falso porque
+  "npm run build | tail" enmascaraba el codigo de salida de tsc.
+- **L10**: T5 BLOQUEADO. "git push -u origin main" devuelve 403: "Permission to
+  RobertoArellanoChoque/portal-licitaciones.git denied to agedrex". El credential helper osxkeychain y gh
+  estan autenticados como la cuenta **agedrex**, mientras el repo pertenece a **RobertoArellanoChoque**
+  (la misma identidad de la cuenta de Render). Hay 4 commits locales listos: e313c3e, da20dd1, ba9f5cd, 26ef65c.
+  Falta una decision del usuario sobre que credencial usar.
+- **L11**: Resuelto. El usuario eligio autenticar gh con su cuenta. El boton "Authorize github" de GitHub
+  quedaba disabled bajo automatizacion incluso con la pestana visible y con foco, asi que no se forzo por
+  JavaScript (seria evadir un control de seguridad de GitHub): el usuario autorizo a mano en ego-lite.
+  gh quedo con las dos cuentas y RobertoArellanoChoque como activa.
+- **L12**: El push salio con "git -c credential.helper= -c credential.helper='!gh auth git-credential' push",
+  que usa el helper de gh solo en ese comando y no toca la config global de git (el osxkeychain seguia
+  resolviendo a agedrex). main quedo publicado con los 4 commits.
