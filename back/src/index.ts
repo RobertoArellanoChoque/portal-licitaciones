@@ -6,12 +6,16 @@ import { logger } from 'hono/logger'
 const app = new Hono()
 
 app.use('*', logger())
-// Render fills FRONT_HOST from the front service through the blueprint, so CORS
-// narrows to that origin without hardcoding a generated URL. FRONTEND_ORIGIN
-// overrides it (custom domain, local development).
-const allowedOrigin =
-  process.env.FRONTEND_ORIGIN ??
-  (process.env.FRONT_HOST ? `https://${process.env.FRONT_HOST}` : '*')
+// FRONTEND_ORIGIN is the public origin of the front service, set by the blueprint.
+// Do not derive it from FRONT_HOST: that one is the Render private-network host
+// ("front-rqnl", no domain), which is valid for server-to-server calls but is not
+// a browser Origin and would never match a CORS request.
+const allowedOrigin = process.env.FRONTEND_ORIGIN ?? '*'
+
+// Private-network base URL for back -> front calls that never touch the browser.
+export const frontInternalUrl = process.env.FRONT_HOST
+  ? `http://${process.env.FRONT_HOST}`
+  : null
 
 app.use('/api/*', cors({ origin: allowedOrigin }))
 

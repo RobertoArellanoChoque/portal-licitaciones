@@ -67,12 +67,14 @@ services:
         fromDatabase:
           name: portal-db
           property: connectionString
-      # Host publico de front, resuelto por Render: el back arma el origen CORS con el.
+      # Host de red privada de front (sin dominio): sirve para llamadas
+      # server-to-server, NO como origen CORS del navegador.
       - key: FRONT_HOST
         fromService:
           type: web
           name: front
           property: host
-      # Override manual para un dominio propio. Vacio mientras no haga falta.
+      # Origen publico de front para CORS. Render no expone la URL publica por
+      # fromService, asi que va explicita. Cambiarla al pasar a dominio propio.
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://front-rqnl.onrender.com
