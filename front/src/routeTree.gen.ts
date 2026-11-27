@@ -16,6 +16,8 @@ import { Route as DemoDrizzleRouteImport } from './routes/demo/drizzle'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as LicitacionesIndexRouteImport } from './routes/licitaciones/index'
 import { Route as LicitacionesCuceRouteImport } from './routes/licitaciones/$cuce'
+import { Route as LicitacionesCucePropuestaRouteImport } from './routes/licitaciones/$cuce_.propuesta'
+import { Route as LicitacionesCuceRiesgosRouteImport } from './routes/licitaciones/$cuce_.riesgos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +54,17 @@ const LicitacionesCuceRoute = LicitacionesCuceRouteImport.update({
   path: '/$cuce',
   getParentRoute: () => LicitacionesRoute,
 } as any)
+const LicitacionesCucePropuestaRoute =
+  LicitacionesCucePropuestaRouteImport.update({
+    id: '/$cuce_/propuesta',
+    path: '/$cuce/propuesta',
+    getParentRoute: () => LicitacionesRoute,
+  } as any)
+const LicitacionesCuceRiesgosRoute = LicitacionesCuceRiesgosRouteImport.update({
+  id: '/$cuce_/riesgos',
+  path: '/$cuce/riesgos',
+  getParentRoute: () => LicitacionesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +74,8 @@ export interface FileRoutesByFullPath {
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/licitaciones/$cuce': typeof LicitacionesCuceRoute
   '/licitaciones/': typeof LicitacionesIndexRoute
+  '/licitaciones/$cuce/propuesta': typeof LicitacionesCucePropuestaRoute
+  '/licitaciones/$cuce/riesgos': typeof LicitacionesCuceRiesgosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,6 +84,8 @@ export interface FileRoutesByTo {
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/licitaciones/$cuce': typeof LicitacionesCuceRoute
   '/licitaciones': typeof LicitacionesIndexRoute
+  '/licitaciones/$cuce/propuesta': typeof LicitacionesCucePropuestaRoute
+  '/licitaciones/$cuce/riesgos': typeof LicitacionesCuceRiesgosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,6 +96,8 @@ export interface FileRoutesById {
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/licitaciones/$cuce': typeof LicitacionesCuceRoute
   '/licitaciones/': typeof LicitacionesIndexRoute
+  '/licitaciones/$cuce_/propuesta': typeof LicitacionesCucePropuestaRoute
+  '/licitaciones/$cuce_/riesgos': typeof LicitacionesCuceRiesgosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,6 +109,8 @@ export interface FileRouteTypes {
     | '/demo/tanstack-query'
     | '/licitaciones/$cuce'
     | '/licitaciones/'
+    | '/licitaciones/$cuce/propuesta'
+    | '/licitaciones/$cuce/riesgos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,6 +119,8 @@ export interface FileRouteTypes {
     | '/demo/tanstack-query'
     | '/licitaciones/$cuce'
     | '/licitaciones'
+    | '/licitaciones/$cuce/propuesta'
+    | '/licitaciones/$cuce/riesgos'
   id:
     | '__root__'
     | '/'
@@ -107,6 +130,8 @@ export interface FileRouteTypes {
     | '/demo/tanstack-query'
     | '/licitaciones/$cuce'
     | '/licitaciones/'
+    | '/licitaciones/$cuce_/propuesta'
+    | '/licitaciones/$cuce_/riesgos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -168,17 +193,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LicitacionesCuceRouteImport
       parentRoute: typeof LicitacionesRoute
     }
+    '/licitaciones/$cuce_/propuesta': {
+      id: '/licitaciones/$cuce_/propuesta'
+      path: '/$cuce/propuesta'
+      fullPath: '/licitaciones/$cuce/propuesta'
+      preLoaderRoute: typeof LicitacionesCucePropuestaRouteImport
+      parentRoute: typeof LicitacionesRoute
+    }
+    '/licitaciones/$cuce_/riesgos': {
+      id: '/licitaciones/$cuce_/riesgos'
+      path: '/$cuce/riesgos'
+      fullPath: '/licitaciones/$cuce/riesgos'
+      preLoaderRoute: typeof LicitacionesCuceRiesgosRouteImport
+      parentRoute: typeof LicitacionesRoute
+    }
   }
 }
 
 interface LicitacionesRouteChildren {
   LicitacionesCuceRoute: typeof LicitacionesCuceRoute
   LicitacionesIndexRoute: typeof LicitacionesIndexRoute
+  LicitacionesCucePropuestaRoute: typeof LicitacionesCucePropuestaRoute
+  LicitacionesCuceRiesgosRoute: typeof LicitacionesCuceRiesgosRoute
 }
 
 const LicitacionesRouteChildren: LicitacionesRouteChildren = {
   LicitacionesCuceRoute: LicitacionesCuceRoute,
   LicitacionesIndexRoute: LicitacionesIndexRoute,
+  LicitacionesCucePropuestaRoute: LicitacionesCucePropuestaRoute,
+  LicitacionesCuceRiesgosRoute: LicitacionesCuceRiesgosRoute,
 }
 
 const LicitacionesRouteWithChildren = LicitacionesRoute._addFileChildren(

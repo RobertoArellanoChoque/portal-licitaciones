@@ -124,6 +124,25 @@ function DetalleLicitacion() {
 
   return (
     <div className="grid gap-6">
+      {/* Without these links the sibling routes are unreachable by navigation,
+          since they are non-nested and render no shared tab bar. */}
+      <nav className="flex flex-wrap gap-3" aria-label="Secciones de la licitación">
+        <Link
+          to="/licitaciones/$cuce/propuesta"
+          params={{ cuce: l.cuce }}
+          className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-4 py-2 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5"
+        >
+          Propuesta y puntaje
+        </Link>
+        <Link
+          to="/licitaciones/$cuce/riesgos"
+          params={{ cuce: l.cuce }}
+          className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-4 py-2 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5"
+        >
+          Consultas y riesgos
+        </Link>
+      </nav>
+
       {/* FICHA ------------------------------------------------------------ */}
       <section className="island-shell rounded-2xl p-5 sm:p-7" aria-labelledby="ficha">
         <p className="island-kicker mb-1">{l.numero}</p>
